@@ -267,6 +267,8 @@ pub fn render_seqdiag_for_note(
             }
             fills
         },
+        actor_shadow: None,
+        note_shadow: None,
     };
 
     // Write to a temp file then atomically rename to prevent partial reads
