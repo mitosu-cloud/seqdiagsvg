@@ -13,6 +13,16 @@ fn unescape_text(s: &str) -> String {
     s.replace("\\n", "\n")
 }
 
+/// Strip a single pair of surrounding double quotes, if present.
+fn strip_quotes(s: &str) -> &str {
+    let bytes = s.as_bytes();
+    if bytes.len() >= 2 && bytes[0] == b'"' && bytes[bytes.len() - 1] == b'"' {
+        &s[1..s.len() - 1]
+    } else {
+        s
+    }
+}
+
 /// Parse a sequence diagram input string into a Document AST.
 pub fn parse_document(input: &str) -> Result<Document, SeqDiagramError> {
     let pairs = SeqDiagramParser::parse(Rule::document, input)
@@ -39,11 +49,11 @@ pub fn parse_document(input: &str) -> Result<Document, SeqDiagramError> {
                     .as_str()
                     .trim();
                 let (actor, alias) = if let Some(pos) = rest.to_lowercase().find(" as ") {
-                    let actor = rest[..pos].trim().to_string();
-                    let alias = rest[pos + 4..].trim().to_string();
+                    let actor = strip_quotes(rest[..pos].trim()).to_string();
+                    let alias = strip_quotes(rest[pos + 4..].trim()).to_string();
                     (actor, Some(alias))
                 } else {
-                    (rest.to_string(), None)
+                    (strip_quotes(rest).to_string(), None)
                 };
                 statements.push(Statement::Participant { actor, alias });
             }
